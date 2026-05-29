@@ -27,8 +27,9 @@ jobs:
 
       - name: Run Unit Tests
         run: |
-          export PYTHONPATH=$PWD
+          export PYTHONPATH=$PWD/producer
           pytest producer/tests/
+          export PYTHONPATH=$PWD/aggregator
           pytest aggregator/tests/
 
       - name: Start Environment

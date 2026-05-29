@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pytest requests clickhouse-connect httpx
+          pip install pytest requests clickhouse-connect "httpx<0.28.0"
           # Install service requirements for local unit tests
           pip install -r producer/requirements.txt
           pip install -r aggregator/requirements.txt

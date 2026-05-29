@@ -1,0 +1,17 @@
+{
+  "title": "Infrastructure",
+  "panels": [
+    {
+      "title": "ClickHouse - Processed Rows",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "rate(ClickHouseMetrics_Query[1m])"}]
+    },
+    {
+      "title": "PostgreSQL - Connections",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "pg_stat_activity_count"}]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pytest requests clickhouse-connect httpx
+          # Install service requirements for local unit tests
+          pip install -r producer/requirements.txt
+          pip install -r aggregator/requirements.txt
+
+      - name: Run Unit Tests
+        run: |
+          export PYTHONPATH=$PWD
+          pytest producer/tests/
+          pytest aggregator/tests/
+
+      - name: Start Environment
+        run: |
+          docker compose up -d --build
+          # Wait for services to initialize
+          sleep 15
+
+      - name: Wait for services to be ready
+        run: |
+          for i in {1..30}; do curl -s http://localhost:8000/health && break || sleep 2; done
+          for i in {1..30}; do curl -s http://localhost:8001/health && break || sleep 2; done
+          for i in {1..30}; do curl -s http://localhost:9090/-/healthy && break || sleep 2; done
+
+      - name: Run Integration & E2E Tests
+        run: |
+          export PYTHONPATH=$PWD
+          pytest tests/test_pipeline.py
+          pytest tests/test_e2e.py
+
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: Run Load Tests
+        run: k6 run scripts/load_test.js

@@ -1,17 +1,67 @@
 {
+  "uid": "infra-dashboard",
   "title": "Infrastructure",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
   "panels": [
     {
-      "title": "ClickHouse - Processed Rows",
+      "id": 1,
+      "title": "PostgreSQL - Active Connections",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
-      "targets": [{"expr": "rate(ClickHouseMetrics_Query[1m])"}]
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "pg_stat_activity_count",
+        "legendFormat": "Active Connections"
+      }]
     },
     {
-      "title": "PostgreSQL - Connections",
+      "id": 2,
+      "title": "PostgreSQL - Rows Inserted",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
-      "targets": [{"expr": "pg_stat_activity_count"}]
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "rate(pg_stat_database_tup_inserted{datname=\"cinema_aggregates\"}[1m])",
+        "legendFormat": "Inserts/s"
+      }]
+    },
+    {
+      "id": 3,
+      "title": "Prometheus - Scrape Duration",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "unit": "s"}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "scrape_duration_seconds",
+        "legendFormat": "{{job}}"
+      }]
+    },
+    {
+      "id": 4,
+      "title": "Targets UP/DOWN",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]},
+          "mappings": [{"type": "value", "options": {"0": {"text": "DOWN"}, "1": {"text": "UP"}}}]
+        }
+      },
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "up",
+        "legendFormat": "{{job}}"
+      }]
     }
   ]
 }

@@ -178,3 +178,17 @@ services:
       postgres:
         condition: service_healthy
 
+  traffic-generator:
+    image: python:3.11-slim
+    depends_on:
+      producer:
+        condition: service_started
+      aggregator:
+        condition: service_started
+    volumes:
+      - ./scripts/generate_traffic.py:/generate_traffic.py
+    command: >
+      bash -c "pip install requests && python /generate_traffic.py"
+    environment:
+      PRODUCER_URL: "http://producer:8000/events"
+      AGGREGATOR_URL: "http://aggregator:8001/aggregate"

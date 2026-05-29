@@ -1,29 +1,61 @@
 {
+  "uid": "services-dashboard",
   "title": "Services",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
   "panels": [
     {
+      "id": 1,
       "title": "Producer - Requests per Second",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
-      "targets": [{"expr": "rate(http_requests_total{job=\"producer\"}[1m])"}]
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "sum(rate(http_request_duration_seconds_count{job=\"producer\"}[1m]))",
+        "legendFormat": "RPS"
+      }]
     },
     {
+      "id": 2,
       "title": "Aggregator - Records Processed",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
-      "targets": [{"expr": "aggregator_records_processed"}]
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "sum(aggregator_records_processed)",
+        "legendFormat": "Records Processed"
+      }]
     },
     {
-      "title": "Producer - Latency (p95)",
+      "id": 3,
+      "title": "Producer - Latency p95 (seconds)",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
-      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"producer\"}[1m])) by (le))"}]
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "unit": "s"}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"producer\"}[1m])) by (le))",
+        "legendFormat": "p95 latency"
+      }]
     },
     {
-      "title": "Producer - Error Rate",
-      "type": "timeseries",
+      "id": 4,
+      "title": "Producer - Total Requests",
+      "type": "stat",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
-      "targets": [{"expr": "sum(rate(http_request_duration_seconds_count{status=~\"5..\"}[1m])) / sum(rate(http_request_duration_seconds_count[1m]))"}]
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"steps": [{"color": "green", "value": null}]}}},
+      "targets": [{
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "expr": "sum(http_request_duration_seconds_count{job=\"producer\"})",
+        "legendFormat": "Total Requests"
+      }]
     }
   ]
 }
